@@ -1,0 +1,11 @@
+{
+  "generated_at": "2026-11-29T13:10:25Z",
+  "licence": "CC BY 4.0",
+  "attribution": "Bear Builds Honeynet",
+  "window_days": 30,
+  "window_start_utc": "2026-10-30T13:10:25Z",
+  "window_end_utc": "2026-11-29T13:10:25Z",
+  "window_semantics": "Inclusive start and end; generated_at is the retained snapshot anchor.",
+  "row_count": 22129,
+  "sha256": "1460eb34da29ea80ce4ada2a7633e22e5145a41ff060e900ac7bcfb0f99f0bc6"
+}

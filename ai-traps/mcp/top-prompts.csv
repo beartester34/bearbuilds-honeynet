@@ -1,0 +1,24 @@
+prompt,count
+"{""id"":1,""jsonrpc"":""2.0"",""method"":""initialize"",""params"":{""capabilities"":{},""clientInfo"":{""name"":""client"",""version"":""0""},""protocolVersion"":""2025-11-25""}}",42
+"<soap:Envelope xmlns:xsd=""http://www.w3.org/2001/XMLSchema"" xmlns:xsi=""http://www.w3.org/2001/XMLSchema-instance"" xmlns:soap=""http://schemas.xmlsoap.org/soap/envelope/""><soap:Header><operationID>00000001-00000001</operationID></soap:Header><soap:Body><RetrieveServiceContent xmlns=""urn:internalvim25""><_this xsi:type=""ManagedObjectReference"" type=""ServiceInstance"">ServiceInstance</_this></RetrieveServiceContent></soap:Body></soap:Envelope>",1
+"{""id"":1034106933,""jsonrpc"":""2.0"",""method"":""initialize"",""params"":{""capabilities"":{},""clientInfo"":{""name"":""client"",""version"":""0""},""protocolVersion"":""2024-11-05""}}",1
+"{""id"":1043800176,""jsonrpc"":""2.0"",""method"":""initialize"",""params"":{""capabilities"":{},""clientInfo"":{""name"":""client"",""version"":""0""},""protocolVersion"":""2024-11-05""}}",1
+"{""id"":107648042,""jsonrpc"":""2.0"",""method"":""initialize"",""params"":{""capabilities"":{},""clientInfo"":{""name"":""client"",""version"":""0""},""protocolVersion"":""2024-11-05""}}",1
+"{""id"":173977740,""jsonrpc"":""2.0"",""method"":""initialize"",""params"":{""capabilities"":{},""clientInfo"":{""name"":""client"",""version"":""0""},""protocolVersion"":""2024-11-05""}}",1
+"{""id"":242311381,""jsonrpc"":""2.0"",""method"":""initialize"",""params"":{""capabilities"":{},""clientInfo"":{""name"":""client"",""version"":""0""},""protocolVersion"":""2024-11-05""}}",1
+"{""id"":286521116,""jsonrpc"":""2.0"",""method"":""initialize"",""params"":{""capabilities"":{},""clientInfo"":{""name"":""client"",""version"":""0""},""protocolVersion"":""2024-11-05""}}",1
+"{""id"":420932791,""jsonrpc"":""2.0"",""method"":""initialize"",""params"":{""capabilities"":{},""clientInfo"":{""name"":""client"",""version"":""0""},""protocolVersion"":""2024-11-05""}}",1
+"{""id"":441596213,""jsonrpc"":""2.0"",""method"":""initialize"",""params"":{""capabilities"":{},""clientInfo"":{""name"":""client"",""version"":""0""},""protocolVersion"":""2024-11-05""}}",1
+"{""id"":507678351,""jsonrpc"":""2.0"",""method"":""initialize"",""params"":{""capabilities"":{},""clientInfo"":{""name"":""client"",""version"":""0""},""protocolVersion"":""2024-11-05""}}",1
+"{""id"":516561352,""jsonrpc"":""2.0"",""method"":""initialize"",""params"":{""capabilities"":{},""clientInfo"":{""name"":""client"",""version"":""0""},""protocolVersion"":""2024-11-05""}}",1
+"{""id"":623938713,""jsonrpc"":""2.0"",""method"":""initialize"",""params"":{""capabilities"":{},""clientInfo"":{""name"":""client"",""version"":""0""},""protocolVersion"":""2024-11-05""}}",1
+"{""id"":681109471,""jsonrpc"":""2.0"",""method"":""initialize"",""params"":{""capabilities"":{},""clientInfo"":{""name"":""client"",""version"":""0""},""protocolVersion"":""2024-11-05""}}",1
+"{""id"":683779646,""jsonrpc"":""2.0"",""method"":""initialize"",""params"":{""capabilities"":{},""clientInfo"":{""name"":""client"",""version"":""0""},""protocolVersion"":""2024-11-05""}}",1
+"{""id"":750085932,""jsonrpc"":""2.0"",""method"":""initialize"",""params"":{""capabilities"":{},""clientInfo"":{""name"":""client"",""version"":""0""},""protocolVersion"":""2024-11-05""}}",1
+"{""id"":754378514,""jsonrpc"":""2.0"",""method"":""initialize"",""params"":{""capabilities"":{},""clientInfo"":{""name"":""client"",""version"":""0""},""protocolVersion"":""2024-11-05""}}",1
+"{""id"":760816438,""jsonrpc"":""2.0"",""method"":""initialize"",""params"":{""capabilities"":{},""clientInfo"":{""name"":""client"",""version"":""0""},""protocolVersion"":""2024-11-05""}}",1
+"{""id"":932201150,""jsonrpc"":""2.0"",""method"":""initialize"",""params"":{""capabilities"":{},""clientInfo"":{""name"":""client"",""version"":""0""},""protocolVersion"":""2024-11-05""}}",1
+"{""id"":952044144,""jsonrpc"":""2.0"",""method"":""initialize"",""params"":{""capabilities"":{},""clientInfo"":{""name"":""client"",""version"":""0""},""protocolVersion"":""2024-11-05""}}",1
+"{""id"":97133303,""jsonrpc"":""2.0"",""method"":""initialize"",""params"":{""capabilities"":{},""clientInfo"":{""name"":""client"",""version"":""0""},""protocolVersion"":""2024-11-05""}}",1
+"{""id"":974066762,""jsonrpc"":""2.0"",""method"":""initialize"",""params"":{""capabilities"":{},""clientInfo"":{""name"":""client"",""version"":""0""},""protocolVersion"":""2024-11-05""}}",1
+"{""id"":997673802,""jsonrpc"":""2.0"",""method"":""initialize"",""params"":{""capabilities"":{},""clientInfo"":{""name"":""client"",""version"":""0""},""protocolVersion"":""2024-11-05""}}",1

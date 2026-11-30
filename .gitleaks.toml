@@ -1,0 +1,26 @@
+# Extend every built-in rule; exact placeholders and gated token metadata only.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Known non-secret OPERATOR_SECRET redaction labels; no rule is disabled."
+regexTarget = "secret"
+regexes = [
+  # Literal OPERATOR_SECRET is the published redaction label, not a credential.
+  '''^OPERATOR_SECRET$''',
+  # Literal placeholder plus retained attacker suffix 4S2008; prior operator bytes were removed.
+  '''^OPERATOR_SECRET4S2008$''',
+  # Literal placeholder plus retained attacker suffix s2008; prior operator bytes were removed.
+  '''^OPERATOR_SECRETs2008$''',
+  # Literal placeholder plus retained attacker suffix s2012; prior operator bytes were removed.
+  '''^OPERATOR_SECRETs2012$''',
+]
+
+# Gitleaks truncates token matches after the hash; verify_release.py strictly gates complete tokens, without masking adjacent secrets.
+[[allowlists]]
+description = "Hash-only redaction token metadata; complete-token syntax is mandatory in verify_release.py."
+regexTarget = "match"
+regexes = [
+  '''^REDACTED_(KEY_MATERIAL|CREDENTIAL|BINARY) sha256=[0-9a-f]{64} $''',
+]
+

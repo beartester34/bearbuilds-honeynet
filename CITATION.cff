@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Please cite this dataset when reusing it."
+type: dataset
+title: "Bear Builds Honeynet"
+version: "1.0.0"
+date-released: "2026-11-29"
+authors:
+  - family-names: "Singh"
+    given-names: "Sunny Raghvendra"
+license: CC-BY-4.0
+abstract: "Scrubbed public-source traffic observed by a single honeypot sensor, with derived feeds, login wordlists and request statistics."
