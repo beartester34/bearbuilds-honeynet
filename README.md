@@ -11,7 +11,7 @@
 
 **Data:** full event files on Hugging Face and Zenodo (DOI) are coming soon; [checksums now](data/MANIFEST.csv) · **Numbers:** [stats/summary.json](stats/summary.json) · **Cite:** [CITATION.cff](CITATION.cff)
 
-> One server, one IP. It shows what got tried, not who tried it.
+> One server, one IP. It shows what got tried, not who tried it, or whether it was a person, a script or an AI.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-ai-traps-dark.svg">
@@ -157,7 +157,7 @@ python3 assets/src/stats_extra.py . /tmp                     # rebuilds stats-ex
 
 One event per request ID, merging the log layers that saw it. A few duplicates still slip through.
 
-I removed things which point back at me: my own IPs and test sessions, the server's address, internal hostnames, the decoys' own bait passwords and health-check noise. Private-range sources are dropped too.
+I removed anything that points back at me: my own IPs and test sessions, the server's address, internal hostnames, the decoys' own bait passwords and health-check noise. Private-range sources are dropped too. Spot something I missed? Open an issue.
 
 Inside the attacker data, three things were replaced rather than published, each with a hash token in place so the surrounding command stays readable:
 
@@ -165,7 +165,7 @@ Inside the attacker data, three things were replaced rather than published, each
 - **Private-key material:** `[REDACTED_KEY_MATERIAL sha256=… len=…]`
 - **Strings that look like live credentials:** `[REDACTED_CREDENTIAL sha256=… len=…]`
 
-Everything else is as logged: commands, scripts, download URLs, prompts, passwords. It's hostile. Don't run it, don't open the URLs, and don't open the CSVs in Excel.
+Everything else is as logged: commands, scripts, download URLs, prompts, passwords. It's hostile. Don't run it, don't open the URLs, don't open the CSVs in Excel, and don't feed the prompts to an AI agent that can act on them.
 
 ## Limits
 
