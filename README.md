@@ -58,15 +58,34 @@ The traps ran for four weeks, not a year, so compare rates, not totals. Per day 
 
 ## Quick start
 
+### Did the same addresses hit your server?
+
 ```sh
 git clone https://github.com/beartester34/bearbuilds-honeynet
 cd bearbuilds-honeynet
+grep -v '^#' feeds/blocklist-7d.txt > /tmp/honeynet-7d.txt
 
-# validate the 7-day IP list before you use it
+# Debian/Ubuntu SSH log; on journald-only systems use: sudo journalctl -u ssh | grep -owFf /tmp/honeynet-7d.txt
+sudo grep -owFf /tmp/honeynet-7d.txt /var/log/auth.log | sort | uniq -c | sort -rn | head
+```
+
+A match means the same address knocked on both of us. It doesn't make it an attacker.
+
+### What the data says to fix first
+
+- **SSH: keys only.** Set `PasswordAuthentication no`. The passwords in the chart above are what bots try first, all day.
+- **Don't put AI and dev tools on the open internet.** Keep Ollama on localhost (don't set `OLLAMA_HOST=0.0.0.0` on a public box), and never expose the Docker API (ports 2375/2376) or the Kubernetes API. All three got hit from the first recorded day.
+- **Same for dashboards and CI.** Jenkins, Grafana, GitLab, n8n and Flowise belong behind a login and a VPN or tunnel, not on a public port.
+
+### If you still want to block the list
+
+I don't recommend blocking this list wholesale. These are 8,481 addresses seen by *one* honeypot in the 7 days to 29 Nov 2026. They may be research scanners, compromised machines or shared endpoints; this feed does not classify them. Blocking them won't fix an exposed service, and it can cut off real users.
+
+If you do, the files only define sets and block nothing until you add a rule. Allowlist your own IPs first.
+
+```sh
+# check the list parses
 python3 tools/fetch_blocklist.py --input feeds/blocklist-7d.txt --output validated-ips.txt
-
-# or load it as a firewall set. The files only define sets and block nothing
-# until you add a rule. Allowlist your own IPs first.
 
 # nftables
 sudo nft -f feeds/firewall/blocklist-7d.nft
@@ -80,7 +99,7 @@ sudo iptables -I INPUT -m conntrack --ctstate NEW -m set --match-set bearbuilds-
 # undo: sudo iptables -D INPUT -m conntrack --ctstate NEW -m set --match-set bearbuilds-7d src -j DROP
 ```
 
-These are 8,481 addresses seen by *one* honeypot in the 7 days to 29 Nov 2026. They may be research scanners, compromised machines or shared endpoints; this feed does not classify them. "7d" is the observation window, not an expiry, so remove the rule yourself when you're done. On Cloudflare: drop the `#` lines, import the rest as a CSV custom IP list, then use the list in a WAF rule.
+"7d" is the observation window, not an expiry, so remove the rule yourself when you're done. On Cloudflare: drop the `#` lines, import the rest as a CSV custom IP list, then use the list in a WAF rule.
 
 ## What's in the repo
 
