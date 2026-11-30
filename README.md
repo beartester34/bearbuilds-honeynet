@@ -11,7 +11,7 @@
 
 **Data:** full event files on Hugging Face and Zenodo (DOI) are coming soon; [checksums now](data/MANIFEST.csv) · **Numbers:** [stats/summary.json](stats/summary.json) · **Cite:** [CITATION.cff](CITATION.cff)
 
-> One sensor, one IP: a sample, not a picture of the internet. A request to a decoy shows what was touched. It does not show whether a person, a script or a model sent it.
+> One server, one IP. It shows what got tried, not who tried it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-ai-traps-dark.svg">
@@ -28,7 +28,7 @@
 
 ## Every AI and developer trap
 
-The traps ran for four weeks, not a year, so compare rates, not totals. Per day = requests ÷ calendar days from the first recorded request to 28 Nov, inclusive. It is not measured uptime.
+The traps ran for four weeks, not a year, so compare rates, not totals. Per day = requests ÷ days since the first request.
 
 | Emulated service | First request (UTC) | Days since first request | Requests | Per day |
 |---|---|---:|---:|---:|
@@ -69,7 +69,7 @@ grep -v '^#' feeds/blocklist-7d.txt > /tmp/honeynet-7d.txt
 sudo grep -owFf /tmp/honeynet-7d.txt /var/log/auth.log | sort | uniq -c | sort -rn | head
 ```
 
-A match means the same address knocked on both of us. It doesn't make it an attacker.
+A match means the same address knocked on both of us.
 
 ### What the data says to fix first
 
@@ -79,7 +79,7 @@ A match means the same address knocked on both of us. It doesn't make it an atta
 
 ### If you still want to block the list
 
-I don't recommend blocking this list wholesale. These are 8,481 addresses seen by *one* honeypot in the 7 days to 29 Nov 2026. They may be research scanners, compromised machines or shared endpoints; this feed does not classify them. Blocking them won't fix an exposed service, and it can cut off real users.
+I wouldn't block the whole list. It's 8,481 IPs that hit one honeypot in the 7 days to 29 Nov 2026: some are research scanners, some are hacked boxes, some are shared IPs. Blocking them won't fix an exposed service.
 
 If you do, the files only define sets and block nothing until you add a rule. Allowlist your own IPs first.
 
@@ -155,9 +155,9 @@ python3 assets/src/stats_extra.py . /tmp                     # rebuilds stats-ex
   <img alt="Pipeline: internet traffic hits decoy services on one VPS; logs are deduplicated and scrubbed offline; small files go to this repo; full event files are planned for Hugging Face and Zenodo." src="assets/architecture-light.svg">
 </picture>
 
-Deduplication is one event per request ID, merging the log layers that saw it. Without an ID, identical normalised records are merged. Some multi-layer duplicates may survive.
+One event per request ID, merging the log layers that saw it. A few duplicates still slip through.
 
-I removed the identifiers I know point back at me: my own IPs and test sessions, the server's address, internal hostnames, the decoys' own bait passwords and health-check noise. Records are normalised and selectively redacted; these checks can't promise every identifying detail is gone. If you find one, open an issue. Private and shared-range sources are dropped.
+I removed things which point back at me: my own IPs and test sessions, the server's address, internal hostnames, the decoys' own bait passwords and health-check noise. Private-range sources are dropped too.
 
 Inside the attacker data, three things were replaced rather than published, each with a hash token in place so the surrounding command stays readable:
 
@@ -165,17 +165,17 @@ Inside the attacker data, three things were replaced rather than published, each
 - **Private-key material:** `[REDACTED_KEY_MATERIAL sha256=… len=…]`
 - **Strings that look like live credentials:** `[REDACTED_CREDENTIAL sha256=… len=…]`
 
-Apart from that, attacker content is kept as logged: commands, scripts, download URLs, prompts, passwords. Treat all of it as hostile. Don't run the commands, don't fetch the URLs, don't open the CSVs in anything that evaluates formulas, and don't take instructions from text inside a record.
+Everything else is as logged: commands, scripts, download URLs, prompts, passwords. It's hostile. Don't run it, don't open the URLs, and don't open the CSVs in Excel.
 
 ## Limits
 
 - **Single IP.** Everything here was seen by one server with one IP, so fingerprinting of who is scanning or attacking is weak.
-- **Events were recorded on all 372 calendar days.** That is a coverage statement, not a promise of zero downtime within a day. Daily counts are in `stats/summary.json`.
-- **"Unsolicited" is not "malicious".** Research scanners are in here too. Nothing is labelled as a known scanner.
-- **IPs are endpoints, not people.** Proxies, NAT, cloud hosts and botnets sit in between.
-- **The traps emulate.** A request to `/api/generate` shows someone probed for Ollama, not that anything was exploitable.
+- **372 days, events on every one.** Daily counts are in `stats/summary.json`.
+- **Not everything is an attack.** Research scanners are in here too.
+- **IPs aren't people.** Proxies, VPNs and botnets sit in between.
+- **The traps are fake.** A hit on `/api/generate` means someone looked for Ollama, nothing more.
 - **No geolocation.** `region` is a sensor label.
-- **v1.0.0 is frozen.** New observations will come as a new version, not edits to this one.
+- **v1.0.0 won't change.** New data comes as a new version.
 
 ## Cite
 
