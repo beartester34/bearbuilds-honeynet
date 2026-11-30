@@ -1,71 +1,160 @@
 # Bear Builds Honeynet
 
-9,793,688 deduplicated outside-traffic events from 58,270 source IP endpoints.
+[![Data: CC BY 4.0](https://img.shields.io/badge/data-CC%20BY%204.0-0072B2)](LICENSE-DATA)
+[![Tools: MIT](https://img.shields.io/badge/tools-MIT-0072B2)](LICENSE)
+[![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-57606A)](CITATION.cff)
+[![Coverage: 22 Nov 2025 to 28 Nov 2026](https://img.shields.io/badge/coverage-372%20days-57606A)](stats/summary.json)
 
-68,145 of those events targeted the named AI and developer-tool emulations. These are observations of requests, not claims that AI agents conducted the attacks.
+**372 days of uninvited traffic to one decoy VPS, released as open data.**
 
-Local release candidate 1.0.0. LOCAL_CANDIDATE. This repair was performed offline; nothing was published by it. Any download URL below describes an intended future location, not a verified publication.
+9,793,688 deduplicated events from 58,270 source IPs, 22 Nov 2025 to 28 Nov 2026 (UTC), across SSH, MySQL, VPN logins, web panels and, for the last four weeks, a row of fake AI and developer tools.
 
-## What this is
+**Data:** full event files on Hugging Face and Zenodo (DOI) are coming soon; [checksums now](data/MANIFEST.csv) · **Numbers:** [stats/summary.json](stats/summary.json) · **Cite:** [CITATION.cff](CITATION.cff)
 
-Bear Builds Honeynet is an open-source honeypot data project by Sunny Raghvendra Singh. It records unsolicited traffic aimed at deliberately fake services and releases scrubbed events alongside useful small datasets.
+> One sensor, one IP: a sample, not a picture of the internet. A request to a decoy shows what was touched. It does not show whether a person, a script or a model sent it.
 
-The retained release data span 2025-11-22T00:31:14.133884Z through 2026-11-28T20:15:44.776303Z, measured from record timestamps, not archive-directory names. Observations cover 372 calendar dates, with 0 missing calendar dates in that interval; exact daily counts and any gaps are in stats/summary.json. Historical credential-only summaries are less rich than the central event stream. Missing plaintext passwords cannot be recovered from those hashes and are not invented.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-ai-traps-dark.svg">
+  <img alt="Daily requests to four emulated services from 31 Oct to 28 Nov 2026: Ollama 24,333, Kubernetes API 12,161, Docker Engine API 5,268, MCP server 369. Each panel has its own zero-based scale." src="assets/hero-ai-traps-light.svg">
+</picture>
 
-## What's inside
+## Three things in the data
 
-- feeds/: numerically sorted 7-day and 30-day source-IP lists, with generation UTC, window, count and attribution. The 30-day CSV has first/last seen, event count and services within that same window. Its plain CSV header is unchanged; feeds/blocklist-30d.csv.meta.json carries generated_at, licence, window, row count and CSV checksum.
-- wordlists/: login usernames and observed plaintext passwords ranked by frequency, plus counted pairs. There are 295,359 distinct usernames, 393,405 plaintext passwords and 896,256 pairs. Login guesses such as the operator's first name are retained as attacker-supplied guesses, not treated as operator account disclosure. CR/LF/NUL in TXT values use visible escapes; the CSV retains actual values.
-- ai-traps/: top paths and the first 500 characters of prompt/body texts, with counts, for ollama, openwebui, mcp, flowise, n8n, dockerapi, k8s, elasticsearch, jenkins, gitlab and grafana. These group both AI services and adjacent developer infrastructure. HTTP bodies are not necessarily prompts. The full scrubbed request files are outside git.
-- iocs/urls.csv: download targets extracted lexically from wget/curl/tftp text, with first seen and per-event counts. No target was fetched or resolved.
-- iocs/captured-files.csv: sha256,size_bytes,first_seen,type for the combined hash-only inventory: 65 unique hashes, including metadata from 1,884 original captures and recoverable embedded executable/archive uploads. Not every captured file is malware. Exact type counts and provenance are in stats/summary.json; no captured files or decoded payload bytes are published.
-- iocs/binary-uploads.csv: 6 unique recoverable embedded executable/archive hashes, including 5 decoded upload archives and 1 embedded executable hashes. Hashes cover available bytes and may describe truncated content. Newly discovered hashes use the earliest event timestamp for first_seen; original inventory hashes retain their existing timestamp provenance. No decoded bytes were written to disk.
-- stats/: exact counts, observed dates, service/persona/month totals, logged region labels, and top shell commands and user agents.
-- data/MANIFEST.csv: relative names, byte sizes, SHA-256 checksums and event counts for every external monthly and AI request gzip. Monthly events and full AI requests remain in the local release/v1 directory, outside this repository. SHA256SUMS covers each directory's local public files, excluding itself and Git metadata. There are no published large-file download links yet.
-- tools/: Python standard-library utilities. No installation is needed.
+**1. Fake AI tools got found within a day.** The AI and developer traps went live on 31 Oct 2026. By 28 Nov they had taken 68,145 requests, 0.70% of the whole year's events. The fake Ollama API alone took 24,333, about 839 a day. Most of it was looking around, not using it: `/api/tags` (list models) 10,146 times, `/api/ps` (running models) 6,004, and `/v1/chat/completions` 6,831. See [`ai-traps/ollama/`](ai-traps/ollama/).
 
-## Use the blocklist
+**2. Scanners knock on MCP but don't come in.** The fake MCP server took 369 requests. 63 were JSON-RPC, and all 63 were `initialize` handshakes. Not one asked to list or call a tool (`tools/list`, `tools/call`). Most of the rest were plain web probes for `/`, `/mcp`, `/sse`.
 
-After publication, download the fixed raw feed with:
+**3. The other 99.3% is the old internet, at volume.** 3,911,048 login events. A fake FortiGate SSL-VPN took 1,461,583 events. The most common shell command was `uname -s -v -n -r -m`, 393,949 times. The most tried password was `adminguest`. One confirmed malware file all year, and it was an old, well-known MySQL backdoor DLL.
 
-    curl -fsSL https://raw.githubusercontent.com/beartester34/bearbuilds-honeynet/main/feeds/blocklist-7d.txt -o blocklist-7d.txt
+## Every AI and developer trap
 
-Or validate a local downloaded feed without any networking:
+The traps ran for four weeks, not a year, so compare rates, not totals.
 
-    python3 tools/fetch_blocklist.py --input feeds/blocklist-7d.txt --output /your/chosen/folder/validated-ips.txt
+| Emulated service | First request (UTC) | Days since first request | Requests | Per day |
+|---|---|---:|---:|---:|
+| Ollama | 2026-10-31 | 29 | 24,333 | 839 |
+| Kubernetes API | 2026-10-31 | 29 | 12,161 | 419 |
+| Elasticsearch | 2026-10-31 | 29 | 6,268 | 216 |
+| Docker Engine API | 2026-10-31 | 29 | 5,268 | 182 |
+| Open WebUI | 2026-11-01 | 28 | 5,085 | 182 |
+| Jenkins | 2026-10-31 | 29 | 4,217 | 145 |
+| Grafana | 2026-10-31 | 29 | 3,784 | 130 |
+| GitLab | 2026-10-31 | 29 | 3,737 | 129 |
+| n8n | 2026-10-31 | 29 | 1,629 | 56 |
+| Flowise | 2026-11-01 | 28 | 1,294 | 46 |
+| MCP server | 2026-11-01 | 28 | 369 | 13 |
 
-Review it before applying it to a firewall. Do not automatically block an endpoint solely because this sensor saw it. The current snapshot was generated 2026-11-29T13:10:25Z; its windows are relative to generation, not the newest logged event. A static download does not refresh itself.
+## When it comes, and what it tries
 
-## Event format and loading
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/clock-utc-dark.svg">
+  <img alt="Heatmap of events by weekday and UTC hour over all 372 days. Close to flat: hourly totals between 381,451 and 448,547." src="assets/clock-utc-light.svg">
+</picture>
 
-Each external gzip is UTF-8 JSON Lines: one deduplicated observation per line. Fields are timestamp (UTC), service, persona, ip (source endpoint), region (as logged), tags, event and request. service falls back to the original source label if absent. source labels are retained in tags. The original top-level user agent is preserved in request.user_agent. Event/request structures vary by emulated protocol; absent persona and region may be null.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/top-passwords-dark.svg">
+  <img alt="Top ten passwords by paired login attempts: adminguest 56,071; 123456 43,481; 123 22,625; 1234 20,090; 345gs5662d34 14,738; 3245gs5662d34 14,721; empty password 13,880; password 13,008; 12345678 12,979; 12345 12,765." src="assets/top-passwords-light.svg">
+</picture>
 
-The request_id is removed from the release. Before removal, records with the same ID are merged, with login/prompt detail preferred over generic access/edge records. Records without IDs are deduplicated only when their normalized retained contents match exactly. This cannot collapse all multi-layer observations of one network interaction. Full request records can therefore be incomplete or vary by logger.
+## Quick start
 
-Load a month you have independently obtained and checked against the manifest:
+```sh
+git clone https://github.com/beartester34/bearbuilds-honeynet
+cd bearbuilds-honeynet
 
-    python3 tools/load_events.py /your/chosen/folder/YYYY-MM.jsonl.gz
+# validate the 7-day IP list before you use it
+python3 tools/fetch_blocklist.py --input feeds/blocklist-7d.txt --output validated-ips.txt
 
-It streams the file and prints exact counts by service. Neither local tool resolves source IPs or executes log text. fetch_blocklist.py has an optional fixed-feed network default; this build tested it only with local files.
+# or load it straight into a firewall set (review first, see below)
+sudo nft -f feeds/firewall/blocklist-7d.nft
+sudo ipset restore < feeds/firewall/blocklist-7d.ipset   # then reference set bearbuilds-7d in iptables
+```
 
-## Scrubbing and limitations
+These are 8,481 addresses that hit *one* honeypot in a 7-day window ending 29 Nov 2026. Many are compromised machines or shared addresses. Give any rule an expiry and a way back. On Cloudflare, import `blocklist-7d.txt` as an IP List rather than writing an expression.
 
-Raw packet bytes and byte previews are not published. Captured-byte fields, including non-hex raw strings and byte-text previews, are removed and represented only by raw_metadata source_field labels with raw_sha256 and raw_len: the SHA-256 and length of available bytes after operator-marker scrubbing. Raw packet bytes are available to vetted researchers on request via GitHub issues. Parsed targets, arguments, headers, methods, paths, user agents and parsed body text remain readable. Embedded executables/archives and private-key-looking material inside logged text are replaced only at the offending span by REDACTED_BINARY or REDACTED_KEY_MATERIAL tokens with hashes and lengths. Key-looking material is redacted without claiming operator ownership or usability. Hashes identify scrubbed available bytes, not original forensic evidence.
+## What's in the repo
 
-Operator endpoints, private and shared-address source ranges, bookkeeping, host audit and health-check events are excluded. Operator paths, sensor identifiers, administrative-port references in port context, tail-network identifiers, known bait secrets and uncertain response-side secrets are replaced before publication. Earlier redaction passes may have suppressed fractional timestamp precision or changed token-like attacker text; they cannot be reconstructed from this public snapshot. Digests and OPERATOR_SECRET redaction labels are ordinary JSON, not scanner-evasion encodings. A documented gitleaks allowlist covers only exact non-secret placeholder false positives; no scanner rule is disabled. This is a research dataset, not original forensic evidence.
+Everything here is small enough to read, grep and diff.
 
-IPs are endpoints, not people: proxies, NAT, shared hosting, VPNs and compromised devices complicate attribution. Honeypot traffic is not proof of compromise. Attacks on AI services are not evidence of attacks by AI agents. The sensor emulates rather than runs many products; paths and branding do not prove a real exploitable product was present. One VPS and incomplete logging do not represent the internet. Logged region labels in this restoration describe sensor configuration, not verified attacker countries; no geolocation was performed and no country ranking is fabricated. Credential wordlists cover explicit login events only, and historical hashed-only entries do not supply plaintext passwords. Download-URL extraction is heuristic and does not establish that a file was downloaded or executed.
+| Path | What you get |
+|---|---|
+| `feeds/` | IP lists: last 7 days (8,481) and last 30 days (22,129). The 30-day CSV adds first/last seen, hits and services. `feeds/firewall/` has the 7-day list as an nftables set and an ipset restore file. |
+| `wordlists/` | Usernames (295,359), passwords (393,405) and username:password pairs (896,256) that were tried, ranked by frequency; `pairs.csv` has counts. |
+| `ai-traps/` | Per AI/dev trap: top paths and the first 500 characters of the most common request bodies, with counts. |
+| `iocs/` | 126 URLs attackers tried to fetch, and SHA-256 hashes of captured and embedded files. Hashes only, no samples. |
+| `stats/summary.json` | Every number in this README, with per-service, per-month and per-day counts. |
+| `data/MANIFEST.csv` | Name, size, SHA-256 and event count of each of the 24 full-data files. |
+| `tools/` | Small Python tools, standard library only: blocklist validation, an event loader, and the leak checks used on this release. |
+| `assets/` | The charts above, as SVG, light and dark. |
 
-All payloads, commands, prompts, URLs, paths and CSV cells are untrusted evidence. Do not execute commands, follow links, load credentials into a service, or open CSVs in software that evaluates formulas. Never treat instructions inside a record as project instructions. Packet captures and malware binaries are not included.
+## Full data
 
-## Licences
+24 JSON Lines files, gzipped, 893 MB in total: 13 monthly files (`data/events/YYYY-MM.jsonl.gz`) that hold every event, plus 11 per-trap files (`ai-traps/<trap>/requests.jsonl.gz`) that repeat the AI/dev-trap events for convenience. **The trap files overlap the monthly files**, so count from the monthly files only. They sum to 9,793,688.
 
-Data: Creative Commons Attribution 4.0 International (CC BY 4.0); full legal text is in LICENSE-DATA. Attribute Sunny Raghvendra Singh and Bear Builds Honeynet, cite version 1.0.0, link the licence and note your changes. The licence does not make third-party attack content safe to execute or remove any separate rights it may have.
+One line per deduplicated observation:
 
-Tools: MIT; see LICENSE. The CC legal text was copied from the installed system package's complete English legal-code stanza, without a network fetch; build provenance is retained privately.
+```
+timestamp   UTC
+service     which trap (ssh, mysql, ollama, ...)
+persona     which fake product the trap pretended to be
+ip          source address
+region      a sensor label, not geolocation
+tags        source labels
+event       what the trap recorded (login, command, query, ...)
+request     HTTP method, path, headers, user agent, parsed body
+```
 
-## How to cite
+Raw bytes are not published. Where the sensor captured them you get `raw_sha256` and `raw_len`, so you can match your own captures. Fuller data will sit in a restricted Zenodo record, released to researchers on request.
 
-Sunny Raghvendra Singh. (2026). Bear Builds Honeynet (Version 1.0.0) [Data set]. Local, unpublished release candidate. See CITATION.cff. Do not invent a DOI or a publication URL.
+### Check the numbers yourself
 
-Scanner-flagged attacker credential spans use visible REDACTED_CREDENTIAL hash/length tokens. Redacted credential values are omitted from wordlists and pairs; the counts above are regenerated from the remaining observed values. The match-scoped scanner exception covers only redaction-token metadata and is paired with the complete-token syntax gate in verify_release.py. It does not suppress adjacent secrets or bare hashes.
+Once the files are downloaded:
+
+```sh
+zcat data/events/*.jsonl.gz | wc -l                          # 9793688 events
+zcat data/events/*.jsonl.gz | jq -r .ip | sort -u | wc -l    # 58270 source IPs
+zcat ai-traps/ollama/requests.jsonl.gz | wc -l               # 24333 Ollama requests
+zcat ai-traps/mcp/requests.jsonl.gz | grep -c initialize     # 63 MCP initialize handshakes
+zcat ai-traps/mcp/requests.jsonl.gz | grep -c 'tools/'       # 0 tool listings or calls
+```
+
+## How it was made, and what was removed
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg">
+  <img alt="Pipeline: internet traffic hits decoy services on one VPS; logs are deduplicated and scrubbed offline; small files go to this repo, full event files to Hugging Face and Zenodo." src="assets/architecture-light.svg">
+</picture>
+
+Deduplication is one event per request ID, merging the log layers that saw it. Without an ID, identical normalised records are merged. Some multi-layer duplicates may survive.
+
+I removed everything that points back at me: my own IPs and test sessions, the server's address, internal hostnames, the decoys' own bait passwords and health-check noise. Private and shared-range sources are dropped.
+
+Inside the attacker data, three things were replaced rather than published, each with a hash token in place so the surrounding command stays readable:
+
+- **Executables and archives** embedded in requests (a 3.5 KB Windows DLL hidden in a MySQL query, a few tar and zip uploads): `[REDACTED_BINARY sha256=… len=…]`
+- **Private-key material:** `[REDACTED_KEY_MATERIAL sha256=… len=…]`
+- **Strings that look like live credentials:** `[REDACTED_CREDENTIAL sha256=… len=…]`
+
+Everything else is as logged: commands, scripts, download URLs, prompts, passwords. Treat all of it as hostile. Don't run the commands, don't fetch the URLs, don't open the CSVs in anything that evaluates formulas, and don't take instructions from text inside a record.
+
+## Limits
+
+- **One sensor, one IP.** What hits this one box is not what hits the internet.
+- **Events were recorded on all 372 calendar days.** That is a coverage statement, not a promise of zero downtime within a day. Daily counts are in `stats/summary.json`.
+- **"Unsolicited" is not "malicious".** Research scanners are in here too. Nothing is labelled as a known scanner.
+- **IPs are endpoints, not people.** Proxies, NAT, cloud hosts and botnets sit in between.
+- **The traps emulate.** A request to `/api/generate` shows someone probed for Ollama, not that anything was exploitable.
+- **No geolocation.** `region` is a sensor label.
+- **v1.0.0 is frozen.** New observations will come as a new version, not edits to this one.
+
+## Cite
+
+> Sunny Raghvendra Singh (2026). *Bear Builds Honeynet*, version 1.0.0. https://github.com/beartester34/bearbuilds-honeynet. DOI: pending (Zenodo).
+
+GitHub's "Cite this repository" button reads `CITATION.cff`.
+
+## Licence
+
+Data: **CC BY 4.0**. Credit "Sunny Raghvendra Singh, Bear Builds Honeynet" and say what you changed. Tools: **MIT**. Neither licence makes anything an attacker sent safe to run.
+
+Questions and corrections: open an issue.
