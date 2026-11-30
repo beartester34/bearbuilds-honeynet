@@ -5,13 +5,13 @@
 [![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-57606A)](CITATION.cff)
 [![Coverage: 22 Nov 2025 to 28 Nov 2026](https://img.shields.io/badge/coverage-372%20days-57606A)](stats/summary.json)
 
-**372 days of uninvited traffic to one decoy VPS, released as open data.**
+**372 days of uninvited traffic to my decoy VPS, released as open data.**
 
-9,793,688 deduplicated events from 58,270 source IPs, 22 Nov 2025 to 28 Nov 2026 (UTC), across SSH, MySQL, VPN logins, web panels and, for the last four weeks, a row of fake AI and developer tools.
+From 22 Nov 2025 to 28 Nov 2026 (UTC), I recorded 9,793,688 deduplicated events from 58,270 source IPs. The traps covered SSH, MySQL, VPN logins and web panels. For the last four weeks, I also ran fake AI and developer tools.
 
 **Data:** full event files on Hugging Face and Zenodo (DOI) are coming soon; [checksums now](data/MANIFEST.csv) · **Numbers:** [stats/summary.json](stats/summary.json) · **Cite:** [CITATION.cff](CITATION.cff)
 
-> One server, one IP. It shows what got tried, not who tried it, or whether it was a person, a script or an AI.
+> I ran one server with one IP. This shows what reached my box. It can't tell me who was scanning, or whether a person, a script or an AI sent the requests.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-ai-traps-dark.svg">
@@ -20,15 +20,15 @@
 
 ## Three things in the data
 
-**1. Fake AI tools got 68,145 requests in four weeks.** First requests to the AI and developer traps were recorded on 31 Oct or 1 Nov 2026. That is 0.70% of the whole year's events. The fake Ollama API alone took 24,333, about 839 a day. Most of it was looking around, not using it: `/api/tags` (list models) 10,146 times, `/api/ps` (running models) 6,004, and `/v1/chat/completions` 6,831. See [`ai-traps/ollama/`](ai-traps/ollama/).
+**1. My fake AI and developer tools got 68,145 requests in four weeks.** That's 0.70% of the whole year's events. I recorded the first requests to these traps on 31 Oct or 1 Nov 2026. The fake Ollama API alone got 24,333, about 839 a day. Most of it was looking around, not using it: `/api/tags` (list models) 10,146 times, `/api/ps` (running models) 6,004, and `/v1/chat/completions` 6,831. See [`ai-traps/ollama/`](ai-traps/ollama/).
 
-**2. Scanners knock on MCP but don't come in.** The fake MCP server took 369 requests. 63 were JSON-RPC, and all 63 were `initialize` handshakes. Not one asked to list or call a tool (`tools/list`, `tools/call`). Most of the rest were plain web probes for `/`, `/mcp`, `/sse`.
+**2. Scanners knock on MCP but don't come in.** My fake MCP server got 369 requests. 63 were JSON-RPC, and all 63 were `initialize` handshakes. None asked to list or call a tool (`tools/list`, `tools/call`). Most of the rest were plain web probes for `/`, `/mcp`, `/sse`.
 
-**3. The rest is the old internet, at volume.** Across the whole dataset: 3,911,048 login events. A fake FortiGate SSL-VPN took 1,461,583 events. The most common shell command was `uname -s -v -n -r -m`, 393,949 times. The most tried password among captured username/password pairs was `adminguest`. Only one captured file is flagged as malware: a 3,584-byte Windows DLL embedded in a MySQL query, detected by [53 of 74 engines on VirusTotal](https://www.virustotal.com/gui/file/1f86561ca8ff302df2a64e6d12ff530bb461f9a93cf9b7c074699e834f59ef44) (checked 30 Nov 2026).
+**3. The rest is the old internet, at volume.** I logged 3,911,048 login events across the whole dataset. My fake FortiGate SSL-VPN got 1,461,583 events. The most common shell command was `uname -s -v -n -r -m`, 393,949 times. The most tried password among captured username/password pairs was `adminguest`. Only one captured file was flagged as malware: a 3,584-byte Windows DLL embedded in a MySQL query, detected by [53 of 74 engines on VirusTotal](https://www.virustotal.com/gui/file/1f86561ca8ff302df2a64e6d12ff530bb461f9a93cf9b7c074699e834f59ef44) (checked 30 Nov 2026).
 
 ## Every AI and developer trap
 
-The traps ran for four weeks, not a year, so compare rates, not totals. Per day = requests ÷ days since the first request.
+I ran these traps for four weeks, not a year. Compare rates rather than totals. Per day = requests ÷ days since the first request.
 
 | Emulated service | First request (UTC) | Days since first request | Requests | Per day |
 |---|---|---:|---:|---:|
@@ -71,17 +71,17 @@ sudo grep -owFf /tmp/honeynet-7d.txt /var/log/auth.log | sort | uniq -c | sort -
 
 A match means the same address knocked on both of us.
 
-### What the data says to fix first
+### What I'd fix first
 
-- **SSH: keys only.** Set `PasswordAuthentication no`. The passwords in the chart above are what bots try first, all day.
-- **Don't put AI and dev tools on the open internet.** Keep Ollama on localhost (don't set `OLLAMA_HOST=0.0.0.0` on a public box), and never expose the Docker API (ports 2375/2376) or the Kubernetes API. All three got hit from the first recorded day.
-- **Same for dashboards and CI.** Jenkins, Grafana, GitLab, n8n and Flowise belong behind a login and a VPN or tunnel, not on a public port.
+- **SSH: keys only.** Set `PasswordAuthentication no`. The chart above is what bots tried on mine.
+- **Don't put AI and dev tools on the open internet.** Keep Ollama on localhost (don't set `OLLAMA_HOST=0.0.0.0` on a public box), and never expose the Docker API (ports 2375/2376) or the Kubernetes API. All three got hit on their first recorded day.
+- **Same for dashboards and CI.** I'd keep Jenkins, Grafana, GitLab, n8n and Flowise behind a login and a VPN or tunnel.
 
 ### If you still want to block the list
 
-I wouldn't block the whole list. It's 8,481 IPs that hit one honeypot in the 7 days to 29 Nov 2026: some are research scanners, some are hacked boxes, some are shared IPs. Blocking them won't fix an exposed service.
+I wouldn't block the whole list. These 8,481 IPs hit one honeypot in the 7 days to 29 Nov 2026. Some are research scanners, some are hacked boxes, some are shared IPs. Blocking them won't fix an exposed service.
 
-If you do, the files only define sets and block nothing until you add a rule. Allowlist your own IPs first.
+If you choose to use it, the files only define sets. They block nothing until you add a rule. Allowlist your own IPs first.
 
 ```sh
 # check the list parses
@@ -118,7 +118,7 @@ Everything here is small enough to read, grep and diff.
 
 ## Full data
 
-24 JSON Lines files, gzipped, 893 MB in total: 13 monthly files (`data/events/YYYY-MM.jsonl.gz`) that hold every event, plus 11 per-trap files (`ai-traps/<trap>/requests.jsonl.gz`) that repeat the AI/dev-trap events for convenience. **The trap files overlap the monthly files**, so count from the monthly files only. They sum to 9,793,688.
+The full dataset has 24 JSON Lines files, gzipped, 893 MB in total. There are 13 monthly files (`data/events/YYYY-MM.jsonl.gz`) that hold every event, plus 11 per-trap files (`ai-traps/<trap>/requests.jsonl.gz`) that repeat the AI/dev-trap events for convenience. **The trap files overlap the monthly files**, so count from the monthly files only. They sum to 9,793,688.
 
 One line per deduplicated observation:
 
@@ -133,7 +133,7 @@ event       what the trap recorded (login, command, query, ...)
 request     HTTP method, path, headers, user agent, parsed body
 ```
 
-Raw bytes are not published. Where the sensor captured them you get `raw_sha256` and `raw_len`, so you can match your own captures. Fuller data will sit in a restricted Zenodo record, released to researchers on request.
+I haven't published raw bytes. Where the sensor captured them, I've kept `raw_sha256` and `raw_len` so you can match your own captures. I plan to put fuller data in a restricted Zenodo record for researchers to request.
 
 ### Check the numbers yourself
 
@@ -148,34 +148,34 @@ zcat ai-traps/mcp/requests.jsonl.gz | grep -c 'tools/'       # 0 tool listings o
 python3 assets/src/stats_extra.py . /tmp                     # rebuilds stats-extra.json (chart and table counts)
 ```
 
-## How it was made, and what was removed
+## How I made it, and what I removed
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg">
   <img alt="Pipeline: internet traffic hits decoy services on one VPS; logs are deduplicated and scrubbed offline; small files go to this repo; full event files are planned for Hugging Face and Zenodo." src="assets/architecture-light.svg">
 </picture>
 
-One event per request ID, merging the log layers that saw it. A few duplicates still slip through.
+I counted one event per request ID and merged the log layers that saw it. A few duplicates still slip through.
 
-I removed anything that points back at me: my own IPs and test sessions, the server's address, internal hostnames, the decoys' own bait passwords and health-check noise. Private-range sources are dropped too. Spot something I missed? Open an issue.
+I removed my own IPs and test sessions, the server's address, internal hostnames, the decoys' own bait passwords and health-check noise. I also dropped private-range sources. If you spot something I missed, open an issue.
 
-Inside the attacker data, three things were replaced rather than published, each with a hash token in place so the surrounding command stays readable:
+Within the attacker data, I replaced three kinds of content with hash tokens. This keeps the surrounding command readable:
 
 - **Executables and archives** embedded in requests (a 3.5 KB Windows DLL hidden in a MySQL query, a few tar and zip uploads): `[REDACTED_BINARY sha256=… len=…]`
 - **Private-key material:** `[REDACTED_KEY_MATERIAL sha256=… len=…]`
 - **Strings that look like live credentials:** `[REDACTED_CREDENTIAL sha256=… len=…]`
 
-Everything else is as logged: commands, scripts, download URLs, prompts, passwords. It's hostile. Don't run it, don't open the URLs, don't open the CSVs in Excel, and don't feed the prompts to an AI agent that can act on them.
+Everything else is as logged: commands, scripts, download URLs, prompts, passwords. Treat it as hostile data. Don't run it or open the URLs. Don't open the CSVs in a spreadsheet. Don't feed the prompts to an AI agent that can act on them.
 
 ## Limits
 
 - **Single IP.** Everything here was seen by one server with one IP, so fingerprinting of who is scanning or attacking is weak.
 - **372 days, events on every one.** Daily counts are in `stats/summary.json`.
-- **Not everything is an attack.** Research scanners are in here too.
+- **Not everything is an attack.** Some requests came from research scanners.
 - **IPs aren't people.** Proxies, VPNs and botnets sit in between.
 - **The traps are fake.** A hit on `/api/generate` means someone looked for Ollama, nothing more.
 - **No geolocation.** `region` is a sensor label.
-- **v1.0.0 won't change.** New data comes as a new version.
+- **v1.0.0 won't change.** I'll publish new data as a new version.
 
 ## Cite
 
@@ -185,6 +185,6 @@ GitHub's "Cite this repository" button reads `CITATION.cff`.
 
 ## Licence
 
-Data: **CC BY 4.0**. Credit "Sunny Raghvendra Singh, Bear Builds Honeynet" and say what you changed. Tools: **MIT**. Neither licence makes anything an attacker sent safe to run.
+Data: **CC BY 4.0**. Credit "Sunny Raghvendra Singh, Bear Builds Honeynet" and say what you changed. Tools: **MIT**. The licences don't make anything an attacker sent safe to run.
 
 Questions and corrections: open an issue.
