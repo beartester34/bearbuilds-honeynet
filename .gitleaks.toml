@@ -24,3 +24,12 @@ regexes = [
   '''^REDACTED_(KEY_MATERIAL|CREDENTIAL|BINARY) sha256=[0-9a-f]{64} $''',
 ]
 
+
+# Gitleaks generic-api-key can also cut a match partway through the hash inside our own token
+# (match = "REDACTED_CREDENTIAL sha256=" + a run of hex only). Hex-only, anchored: cannot cover a real secret.
+[[allowlists]]
+description = "Partial-hash matches inside our own hash-only redaction tokens (fix6, 1 Dec 2026)."
+regexTarget = "match"
+regexes = [
+  '''^REDACTED_(KEY_MATERIAL|CREDENTIAL|BINARY) sha256=[0-9a-f]{8,64}$''',
+]
