@@ -20,15 +20,15 @@
 
 ## Three things in the data
 
-**1. Fake AI tools got found within a day.** The AI and developer traps went live on 31 Oct 2026. By 28 Nov they had taken 68,145 requests, 0.70% of the whole year's events. The fake Ollama API alone took 24,333, about 839 a day. Most of it was looking around, not using it: `/api/tags` (list models) 10,146 times, `/api/ps` (running models) 6,004, and `/v1/chat/completions` 6,831. See [`ai-traps/ollama/`](ai-traps/ollama/).
+**1. Fake AI tools got 68,145 requests in four weeks.** First requests to the AI and developer traps were recorded on 31 Oct or 1 Nov 2026. That is 0.70% of the whole year's events. The fake Ollama API alone took 24,333, about 839 a day. Most of it was looking around, not using it: `/api/tags` (list models) 10,146 times, `/api/ps` (running models) 6,004, and `/v1/chat/completions` 6,831. See [`ai-traps/ollama/`](ai-traps/ollama/).
 
 **2. Scanners knock on MCP but don't come in.** The fake MCP server took 369 requests. 63 were JSON-RPC, and all 63 were `initialize` handshakes. Not one asked to list or call a tool (`tools/list`, `tools/call`). Most of the rest were plain web probes for `/`, `/mcp`, `/sse`.
 
-**3. The other 99.3% is the old internet, at volume.** 3,911,048 login events. A fake FortiGate SSL-VPN took 1,461,583 events. The most common shell command was `uname -s -v -n -r -m`, 393,949 times. The most tried password was `adminguest`. One confirmed malware file all year, and it was an old, well-known MySQL backdoor DLL.
+**3. The rest is the old internet, at volume.** Across the whole dataset: 3,911,048 login events. A fake FortiGate SSL-VPN took 1,461,583 events. The most common shell command was `uname -s -v -n -r -m`, 393,949 times. The most tried password among captured username/password pairs was `adminguest`. Only one captured file is flagged as malware: a 3,584-byte Windows DLL embedded in a MySQL query, detected by [53 of 74 engines on VirusTotal](https://www.virustotal.com/gui/file/1f86561ca8ff302df2a64e6d12ff530bb461f9a93cf9b7c074699e834f59ef44) (checked 30 Nov 2026).
 
 ## Every AI and developer trap
 
-The traps ran for four weeks, not a year, so compare rates, not totals.
+The traps ran for four weeks, not a year, so compare rates, not totals. Per day = requests ÷ calendar days from the first recorded request to 28 Nov, inclusive. It is not measured uptime.
 
 | Emulated service | First request (UTC) | Days since first request | Requests | Per day |
 |---|---|---:|---:|---:|
@@ -48,7 +48,7 @@ The traps ran for four weeks, not a year, so compare rates, not totals.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/clock-utc-dark.svg">
-  <img alt="Heatmap of events by weekday and UTC hour over all 372 days. Close to flat: hourly totals between 381,451 and 448,547." src="assets/clock-utc-light.svg">
+  <img alt="Heatmap of events by weekday and UTC hour over all 372 days. Cells range from 37,074 to 100,039; summed across weekdays, each hour gets 381,451 to 448,547." src="assets/clock-utc-light.svg">
 </picture>
 
 <picture>
@@ -65,12 +65,22 @@ cd bearbuilds-honeynet
 # validate the 7-day IP list before you use it
 python3 tools/fetch_blocklist.py --input feeds/blocklist-7d.txt --output validated-ips.txt
 
-# or load it straight into a firewall set (review first, see below)
+# or load it as a firewall set. The files only define sets and block nothing
+# until you add a rule. Allowlist your own IPs first.
+
+# nftables
 sudo nft -f feeds/firewall/blocklist-7d.nft
-sudo ipset restore < feeds/firewall/blocklist-7d.ipset   # then reference set bearbuilds-7d in iptables
+sudo nft add chain inet bearbuilds_honeynet input '{ type filter hook input priority 0; policy accept; }'
+sudo nft add rule inet bearbuilds_honeynet input ct state new ip saddr @blocklist_7d_v4 drop
+# undo: sudo nft delete table inet bearbuilds_honeynet
+
+# ipset + iptables (fills a staging set, then swaps it in)
+sudo ipset restore < feeds/firewall/blocklist-7d.ipset
+sudo iptables -I INPUT -m conntrack --ctstate NEW -m set --match-set bearbuilds-7d src -j DROP
+# undo: sudo iptables -D INPUT -m conntrack --ctstate NEW -m set --match-set bearbuilds-7d src -j DROP
 ```
 
-These are 8,481 addresses that hit *one* honeypot in a 7-day window ending 29 Nov 2026. Many are compromised machines or shared addresses. Give any rule an expiry and a way back. On Cloudflare, import `blocklist-7d.txt` as an IP List rather than writing an expression.
+These are 8,481 addresses seen by *one* honeypot in the 7 days to 29 Nov 2026. They may be research scanners, compromised machines or shared endpoints; this feed does not classify them. "7d" is the observation window, not an expiry, so remove the rule yourself when you're done. On Cloudflare: drop the `#` lines, import the rest as a CSV custom IP list, then use the list in a WAF rule.
 
 ## What's in the repo
 
@@ -82,10 +92,10 @@ Everything here is small enough to read, grep and diff.
 | `wordlists/` | Usernames (295,359), passwords (393,405) and username:password pairs (896,256) that were tried, ranked by frequency; `pairs.csv` has counts. |
 | `ai-traps/` | Per AI/dev trap: top paths and the first 500 characters of the most common request bodies, with counts. |
 | `iocs/` | 126 URLs attackers tried to fetch, and SHA-256 hashes of captured and embedded files. Hashes only, no samples. |
-| `stats/summary.json` | Every number in this README, with per-service, per-month and per-day counts. |
+| `stats/summary.json` | Headline totals and methodology, with per-service, per-month and per-day counts. |
 | `data/MANIFEST.csv` | Name, size, SHA-256 and event count of each of the 24 full-data files. |
 | `tools/` | Small Python tools, standard library only: blocklist validation, an event loader, and the leak checks used on this release. |
-| `assets/` | The charts above, as SVG, light and dark. |
+| `assets/` | The charts above, as SVG, light and dark. `assets/src/` has the scripts that made them and the firewall files, plus `stats-extra.json` (per-trap daily and hour-of-week counts). |
 
 ## Full data
 
@@ -116,18 +126,19 @@ zcat data/events/*.jsonl.gz | jq -r .ip | sort -u | wc -l    # 58270 source IPs
 zcat ai-traps/ollama/requests.jsonl.gz | wc -l               # 24333 Ollama requests
 zcat ai-traps/mcp/requests.jsonl.gz | grep -c initialize     # 63 MCP initialize handshakes
 zcat ai-traps/mcp/requests.jsonl.gz | grep -c 'tools/'       # 0 tool listings or calls
+python3 assets/src/stats_extra.py . /tmp                     # rebuilds stats-extra.json (chart and table counts)
 ```
 
 ## How it was made, and what was removed
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg">
-  <img alt="Pipeline: internet traffic hits decoy services on one VPS; logs are deduplicated and scrubbed offline; small files go to this repo, full event files to Hugging Face and Zenodo." src="assets/architecture-light.svg">
+  <img alt="Pipeline: internet traffic hits decoy services on one VPS; logs are deduplicated and scrubbed offline; small files go to this repo; full event files are planned for Hugging Face and Zenodo." src="assets/architecture-light.svg">
 </picture>
 
 Deduplication is one event per request ID, merging the log layers that saw it. Without an ID, identical normalised records are merged. Some multi-layer duplicates may survive.
 
-I removed everything that points back at me: my own IPs and test sessions, the server's address, internal hostnames, the decoys' own bait passwords and health-check noise. Private and shared-range sources are dropped.
+I removed the identifiers I know point back at me: my own IPs and test sessions, the server's address, internal hostnames, the decoys' own bait passwords and health-check noise. Records are normalised and selectively redacted; these checks can't promise every identifying detail is gone. If you find one, open an issue. Private and shared-range sources are dropped.
 
 Inside the attacker data, three things were replaced rather than published, each with a hash token in place so the surrounding command stays readable:
 
@@ -135,11 +146,11 @@ Inside the attacker data, three things were replaced rather than published, each
 - **Private-key material:** `[REDACTED_KEY_MATERIAL sha256=… len=…]`
 - **Strings that look like live credentials:** `[REDACTED_CREDENTIAL sha256=… len=…]`
 
-Everything else is as logged: commands, scripts, download URLs, prompts, passwords. Treat all of it as hostile. Don't run the commands, don't fetch the URLs, don't open the CSVs in anything that evaluates formulas, and don't take instructions from text inside a record.
+Apart from that, attacker content is kept as logged: commands, scripts, download URLs, prompts, passwords. Treat all of it as hostile. Don't run the commands, don't fetch the URLs, don't open the CSVs in anything that evaluates formulas, and don't take instructions from text inside a record.
 
 ## Limits
 
-- **One sensor, one IP.** What hits this one box is not what hits the internet.
+- **Single IP.** Everything here was seen by one server with one IP, so fingerprinting of who is scanning or attacking is weak.
 - **Events were recorded on all 372 calendar days.** That is a coverage statement, not a promise of zero downtime within a day. Daily counts are in `stats/summary.json`.
 - **"Unsolicited" is not "malicious".** Research scanners are in here too. Nothing is labelled as a known scanner.
 - **IPs are endpoints, not people.** Proxies, NAT, cloud hosts and botnets sit in between.

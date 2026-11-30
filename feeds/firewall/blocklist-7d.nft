@@ -1,6 +1,8 @@
-# Derived from feeds/blocklist-7d.txt by tools in the Bear Builds Honeynet repo.
-# Addresses that hit ONE honeypot in a 7-day window. Many are compromised hosts or
-# shared/CGNAT addresses. Review before use; add an expiry; keep a rollback.
+# Derived from feeds/blocklist-7d.txt (assets/src/make_firewall.py).
+# Addresses seen by ONE honeypot in a 7-day window. They may be research scanners,
+# compromised machines or shared endpoints; this feed does not classify them.
+# "7d" is the observation window, not an expiry. This file defines a set only;
+# it blocks nothing until you add a rule. Allowlist your own IPs first.
 # generated_at: 2026-11-29T13:10:25Z
 # window: 7 days; start_utc: 2026-11-22T13:10:25Z; end_utc: 2026-11-29T13:10:25Z
 # count: 8481
@@ -8494,9 +8496,5 @@ table inet bearbuilds_honeynet {
       223.204.101.143,
       223.204.232.208
     }
-  }
-  chain input {
-    type filter hook input priority -10; policy accept;
-    ip saddr @blocklist_7d_v4 drop
   }
 }
