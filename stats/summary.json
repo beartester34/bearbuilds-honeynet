@@ -751,15 +751,16 @@
     "captured_files_provenance": "Pre-existing read-only inventory log, independently parsed locally during this repair; no new remote access.",
     "captured_files_inventory_log_sha256": "4be45c6f37350e68c024e6e02ff8ce189f32af45087eb9ff78cefd46a6d993e6",
     "original_inventory_unique_sha256": 63,
-    "unique_sha256": 65,
-    "payload_hashes_added": 6,
-    "decoded_payload_unique_sha256": 6,
-    "binary_payload_records_redacted": 67,
-    "binary_payload_fields_redacted": 67,
+    "unique_sha256": 70,
+    "payload_hashes_added": 11,
+    "decoded_payload_unique_sha256": 11,
+    "binary_payload_records_redacted": 76,
+    "binary_payload_fields_redacted": 76,
     "binary_payload_magic_counts": {
       "zip-embedded": 4,
       "TAR": 37,
-      "PE/MZ": 26
+      "PE/MZ": 28,
+      "JAVA_CLASS": 7
     },
     "binary_payload_hash_semantics": "SHA-256 and size of actually decoded available bytes. Some transformed/truncated bodies yield only a prefix, not a verified complete file. No decoded payload bytes are stored.",
     "operator_test_files_removed": 4,
@@ -767,15 +768,15 @@
       "ssh_public_key": 6,
       "text_payload": 21,
       "text_fragment": 27,
+      "embedded_executable": 6,
       "decoded_upload_archive": 5,
       "php_script": 3,
       "binary_data": 1,
-      "shell_script": 1,
-      "embedded_executable": 1
+      "shell_script": 1
     },
     "decoded_upload_archives": 5,
-    "binary_upload_unique_sha256": 6,
-    "embedded_executable_unique_sha256": 1,
+    "binary_upload_unique_sha256": 11,
+    "embedded_executable_unique_sha256": 6,
     "fix3_embedded_binary_fields_redacted": 26,
     "fix3_embedded_binary_unique_sha256": 1,
     "fix3_embedded_binary_by_month": {
@@ -794,7 +795,23 @@
       "2026-11": 0
     },
     "pre_fix3_binary_payload_records_redacted": 41,
-    "pre_fix3_binary_payload_fields_redacted": 41
+    "pre_fix3_binary_payload_fields_redacted": 41,
+    "fix5_embedded_binary_unique_sha256": 5,
+    "fix5_embedded_binary_records_redacted_monthly": 9,
+    "fix5_embedded_binary_fields_redacted_monthly": 9,
+    "fix5_embedded_binary_spans_redacted_monthly": 10,
+    "fix5_embedded_binary_occurrences_including_ai": 10,
+    "fix5_embedded_binary_records_including_ai": 9,
+    "fix5_embedded_binary_fields_including_ai": 9,
+    "fix5_embedded_binary_records_magic_counts": {
+      "PE/MZ": 2,
+      "JAVA_CLASS": 7
+    },
+    "fix5_embedded_binary_spans_magic_counts": {
+      "JAVA_CLASS": 8,
+      "PE/MZ": 2
+    },
+    "fix5_magic_count_semantics": "binary_payload_magic_counts counts monthly records once per magic, not individual binary spans; two JAVA_CLASS spans in one body count as one record/field. fix5 span counts are separate. AI overlap never inflates monthly counts."
   },
   "licences": {
     "data": "CC BY 4.0",
