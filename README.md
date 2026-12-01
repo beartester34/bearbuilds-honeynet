@@ -9,6 +9,8 @@
 
 From 22 Nov 2025 to 28 Nov 2026 (UTC), I recorded 9,793,688 deduplicated events from 58,270 source IPs. The traps covered SSH, MySQL, VPN logins and web panels. For the last four weeks, I also ran fake AI and developer tools.
 
+**Use it to** check your own logs against the IPs that hit me, test your passwords against what bots actually tried, and see what scanners do with exposed AI and dev tools.
+
 **Data:** full event files on Hugging Face and Zenodo (DOI) are coming soon; [checksums now](data/MANIFEST.csv) · **Numbers:** [stats/summary.json](stats/summary.json) · **Cite:** [CITATION.cff](CITATION.cff)
 
 > I ran one server with one IP. This shows what reached my box. It can't tell me who was scanning, or whether a person, a script or an AI sent the requests.
@@ -24,7 +26,7 @@ From 22 Nov 2025 to 28 Nov 2026 (UTC), I recorded 9,793,688 deduplicated events 
 
 **2. Scanners knock on MCP but don't come in.** My fake MCP server got 369 requests. 63 were JSON-RPC, and all 63 were `initialize` handshakes. None asked to list or call a tool (`tools/list`, `tools/call`). Most of the rest were plain web probes for `/`, `/mcp`, `/sse`.
 
-**3. The rest is the old internet, at volume.** I logged 3,911,048 login events across the whole dataset. My fake FortiGate SSL-VPN got 1,461,583 events. The most common shell command was `uname -s -v -n -r -m`, 393,949 times. The most tried password among captured username/password pairs was `adminguest`. Only one captured file was flagged as malware: a 3,584-byte Windows DLL embedded in a MySQL query, detected by [53 of 74 engines on VirusTotal](https://www.virustotal.com/gui/file/1f86561ca8ff302df2a64e6d12ff530bb461f9a93cf9b7c074699e834f59ef44) (checked 30 Nov 2026).
+**3. The rest is the old internet, at volume.** I logged 3,911,048 login events across the whole dataset. My fake FortiGate SSL-VPN got 1,461,583 events. The most common shell command was `uname -s -v -n -r -m`, 393,949 times. The most tried password among captured username/password pairs was `adminguest`. I checked six captured payload hashes on VirusTotal on 30 Nov 2026. One was flagged: a 3,584-byte Windows DLL hidden in a MySQL query, detected by [53 of 74 engines](https://www.virustotal.com/gui/file/1f86561ca8ff302df2a64e6d12ff530bb461f9a93cf9b7c074699e834f59ef44). Three came back 0 of 72, and VirusTotal didn't return results for the other two. Five more embedded files I found later (four Java classes and a Windows executable) haven't been checked yet. Hashes for all of them are in [`iocs/captured-files.csv`](iocs/captured-files.csv).
 
 ## Every AI and developer trap
 
@@ -65,11 +67,15 @@ git clone https://github.com/beartester34/bearbuilds-honeynet
 cd bearbuilds-honeynet
 grep -v '^#' feeds/blocklist-7d.txt > /tmp/honeynet-7d.txt
 
-# Debian/Ubuntu SSH log; on journald-only systems use: sudo journalctl -u ssh | grep -owFf /tmp/honeynet-7d.txt
-sudo grep -owFf /tmp/honeynet-7d.txt /var/log/auth.log | sort | uniq -c | sort -rn | head
+# Debian/Ubuntu SSH log. On journald-only systems, replace `sudo grep ... /var/log/auth.log`
+# with `sudo journalctl -u ssh --no-pager | grep -E 'sshd(-session)?\['`
+sudo grep -E 'sshd(-session)?\[' /var/log/auth.log \
+  | sed -nE 's/.* from ([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+) port [0-9]+.*/\1/p' \
+  | sort | uniq -c > /tmp/my-ssh-sources.txt
+awk 'NR==FNR{bad[$1]; next} ($2 in bad)' /tmp/honeynet-7d.txt /tmp/my-ssh-sources.txt | sort -rn | head
 ```
 
-A match means the same address knocked on both of us.
+This takes the IPv4 address each sshd message says the connection came from, so an IP typed as a username won't count. The counts are log messages, not connections. A match means the same address knocked on both of us.
 
 ### What I'd fix first
 
@@ -110,7 +116,7 @@ Everything here is small enough to read, grep and diff.
 | `feeds/` | IP lists: last 7 days (8,481) and last 30 days (22,129). The 30-day CSV adds first/last seen, hits and services. `feeds/firewall/` has the 7-day list as an nftables set and an ipset restore file. |
 | `wordlists/` | Usernames (295,359), passwords (393,405) and username:password pairs (896,256) that were tried, ranked by frequency; `pairs.csv` has counts. |
 | `ai-traps/` | Per AI/dev trap: top paths and the first 500 characters of the most common request bodies, with counts. |
-| `iocs/` | 126 URLs attackers tried to fetch, and SHA-256 hashes of captured and embedded files. Hashes only, no samples. |
+| `iocs/` | 126 URL strings pulled from download-style commands (some still carry shell syntax), and SHA-256 hashes of captured and embedded files. Hashes only, no samples. |
 | `stats/summary.json` | Headline totals and methodology, with per-service, per-month and per-day counts. |
 | `data/MANIFEST.csv` | Name, size, SHA-256 and event count of each of the 24 full-data files. |
 | `tools/` | Small Python tools, standard library only: blocklist validation, an event loader, and the leak checks used on this release. |
@@ -118,7 +124,7 @@ Everything here is small enough to read, grep and diff.
 
 ## Full data
 
-The full dataset has 24 JSON Lines files, gzipped, 893 MB in total. There are 13 monthly files (`data/events/YYYY-MM.jsonl.gz`) that hold every event, plus 11 per-trap files (`ai-traps/<trap>/requests.jsonl.gz`) that repeat the AI/dev-trap events for convenience. **The trap files overlap the monthly files**, so count from the monthly files only. They sum to 9,793,688.
+The full dataset has 24 JSON Lines files, gzipped, about 894 MB in total. There are 13 monthly files (`data/events/YYYY-MM.jsonl.gz`) that hold every event, plus 11 per-trap files (`ai-traps/<trap>/requests.jsonl.gz`) that repeat the AI/dev-trap events for convenience. **The trap files overlap the monthly files**, so count from the monthly files only. They sum to 9,793,688.
 
 One line per deduplicated observation:
 
@@ -133,7 +139,7 @@ event       what the trap recorded (login, command, query, ...)
 request     HTTP method, path, headers, user agent, parsed body
 ```
 
-I haven't published raw bytes. Where the sensor captured them, I've kept `raw_sha256` and `raw_len` so you can match your own captures. I plan to put fuller data in a restricted Zenodo record for researchers to request.
+I haven't published raw bytes. Where the sensor captured them, `raw_sha256` and `raw_len` describe the bytes **after** my scrubbing. They'll match your own capture of the same request only if I didn't have to remove anything from it. Some payloads were cut short when they were captured, so their hashes cover only part of the payload. The hashes in `iocs/` cover the captured or decoded bytes I had, which were sometimes transformed or incomplete. I plan to put fuller data in a restricted Zenodo record for researchers to request.
 
 ### Check the numbers yourself
 
@@ -159,13 +165,19 @@ I counted one event per request ID and merged the log layers that saw it. A few 
 
 I removed my own IPs and test sessions, the server's address, internal hostnames, the decoys' own bait passwords and health-check noise. I also dropped private-range sources. If you spot something I missed, open an issue.
 
+It took eight rounds of checks, and each one caught something the last one missed: my home IPs in test sessions, the sensor's IP hidden in hex, a DLL hidden in SQL, five executables behind offsets or nested encodings, and around 2,000 more credential-like strings at the end. The full list of what I ran, what it found and what's still open is in [docs/SANITISATION.md](docs/SANITISATION.md).
+
+While preparing the release I didn't run anything attackers sent, open their URLs or try their credentials anywhere. The secret scans ran offline, with credential verification turned off. For malware, I checked payload hashes on VirusTotal and uploaded three archives it had no results for.
+
 Within the attacker data, I replaced three kinds of content with hash tokens. This keeps the surrounding command readable:
 
-- **Executables and archives** embedded in requests (a 3.5 KB Windows DLL hidden in a MySQL query, a few tar and zip uploads): `[REDACTED_BINARY sha256=… len=…]`
+- **Executables and archives** embedded in requests (a 3.5 KiB Windows DLL hidden in a MySQL query, a few tar and zip uploads): `[REDACTED_BINARY sha256=… len=…]`
 - **Private-key material:** `[REDACTED_KEY_MATERIAL sha256=… len=…]`
-- **Strings that look like live credentials:** `[REDACTED_CREDENTIAL sha256=… len=…]`
+- **Strings that look like live credentials** (around 2,000 values that secret scanners flagged as API keys or tokens): `[REDACTED_CREDENTIAL sha256=… len=…]`
 
-Everything else is as logged: commands, scripts, download URLs, prompts, passwords. Treat it as hostile data. Don't run it or open the URLs. Don't open the CSVs in a spreadsheet. Don't feed the prompts to an AI agent that can act on them.
+Where my own details showed up inside attacker traffic, I swapped them for plain placeholders: `HONEYPOT_IP`, `ADMIN_PORT` and `OPERATOR_SECRET`. That swap was deliberately blunt, so it also hit a few unrelated strings that happened to contain the same characters, like a hex value with `ADMIN_PORT` in the middle.
+
+The first scrub was blunter still. It masked credential-like strings that scanners flagged, emails, and fields that held password digests or request IDs. Beyond that, I kept the attacker text: commands, scripts, download URLs, prompts, passwords. Treat it as hostile data. Don't run it or open the URLs. Don't open the CSVs in a spreadsheet. Don't feed the prompts to an AI agent that can act on them.
 
 ## Limits
 

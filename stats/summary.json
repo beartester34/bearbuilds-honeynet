@@ -836,10 +836,12 @@
     "redaction_token_alerts_before": 89,
     "token_syntax_gate": true
   },
-  "release_status": "LOCAL_CANDIDATE",
-  "release_acceptance": {
-    "publication_allowed": false,
-    "scope_changes_authorized": true,
-    "required_verification": "Full offline H7/H8; acceptance evidence is maintained outside the public roots."
+  "release_status": "v1.0.0",
+  "release_checks": {
+    "date": "2026-12-01",
+    "operator_details": "0 hits for the operator IPs, server address and bait password, raw and recursively decoded",
+    "embedded_files": "executables and archives replaced by REDACTED_BINARY tokens; YARA-X (YARA-Forge core + signature-base) found 0 hits on decoded binary blobs; Magika flags on small decoded fragments were re-checked structurally and none were real files",
+    "secret_scans": "trufflehog (--no-verification) and gitleaks (committed .gitleaks.toml) run offline; every flagged value replaced by a REDACTED_CREDENTIAL token; final rescan: 0 original values left, 0 gitleaks findings",
+    "known_open_items": "2 new unverified trufflehog strings and deeper-decoding gitleaks hits are listed for v1.1"
   }
 }
