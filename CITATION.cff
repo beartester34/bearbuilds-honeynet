@@ -12,7 +12,7 @@ identifiers:
   - type: url
     value: "https://huggingface.co/datasets/firstlightdog/bearbuilds-honeynet"
     description: "Hugging Face dataset (JSON Lines and Parquet)"
-date-released: "2026-11-29"
+date-released: "2026-12-01"
 authors:
   - family-names: "Singh"
     given-names: "Sunny Raghvendra"
