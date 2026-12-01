@@ -4,6 +4,7 @@
 [![Tools: MIT](https://img.shields.io/badge/tools-MIT-0072B2)](LICENSE)
 [![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-57606A)](CITATION.cff)
 [![Coverage: 22 Nov 2025 to 28 Nov 2026](https://img.shields.io/badge/coverage-372%20days-57606A)](stats/summary.json)
+[![DOI: 10.5281/zenodo.24705488](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24705488-0072B2)](https://doi.org/10.5281/zenodo.24705488)
 
 **372 days of uninvited traffic to my decoy VPS, released as open data.**
 
@@ -11,7 +12,7 @@ From 22 Nov 2025 to 28 Nov 2026 (UTC), I recorded 9,793,688 deduplicated events 
 
 **Use it to** check your own logs against the IPs that hit me, test your passwords against what bots actually tried, and see what scanners do with exposed AI and dev tools.
 
-**Data:** full event files on Hugging Face and Zenodo (DOI) are coming soon; [checksums now](data/MANIFEST.csv) · **Numbers:** [stats/summary.json](stats/summary.json) · **Cite:** [CITATION.cff](CITATION.cff)
+**Data:** full event files on [Hugging Face](https://huggingface.co/datasets/firstlightdog/bearbuilds-honeynet) (also as Parquet) and [Zenodo](https://doi.org/10.5281/zenodo.24705488); [checksums](data/MANIFEST.csv) · **Numbers:** [stats/summary.json](stats/summary.json) · **Cite:** [CITATION.cff](CITATION.cff)
 
 > I ran one server with one IP. This shows what reached my box. It can't tell me who was scanning, or whether a person, a script or an AI sent the requests.
 
@@ -158,7 +159,7 @@ python3 assets/src/stats_extra.py . /tmp                     # rebuilds stats-ex
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg">
-  <img alt="Pipeline: internet traffic hits decoy services on one VPS; logs are deduplicated and scrubbed offline; small files go to this repo; full event files are planned for Hugging Face and Zenodo." src="assets/architecture-light.svg">
+  <img alt="Pipeline: internet traffic hits decoy services on one VPS; logs are deduplicated and scrubbed offline; small files go to this repo; full event files are on Hugging Face and Zenodo." src="assets/architecture-light.svg">
 </picture>
 
 I counted one event per request ID and merged the log layers that saw it. A few duplicates still slip through.
@@ -191,7 +192,7 @@ The first scrub was blunter still. It masked credential-like strings that scanne
 
 ## Cite
 
-> Sunny Raghvendra Singh (2026). *Bear Builds Honeynet*, version 1.0.0. https://github.com/beartester34/bearbuilds-honeynet. DOI: pending (Zenodo).
+> Sunny Raghvendra Singh (2026). *Bear Builds Honeynet*, version 1.0.0. https://doi.org/10.5281/zenodo.24705488
 
 GitHub's "Cite this repository" button reads `CITATION.cff`.
 
