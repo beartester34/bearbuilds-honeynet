@@ -1,0 +1,51 @@
+{
+  "record_count": 369,
+  "method_field_present_records": 326,
+  "no_http_method_records": 43,
+  "method_fields_outside_standard_http_set": 1,
+  "no_method_event_types": {
+    "unexpected_tls_on_http": 25,
+    "malformed_request": 18,
+    "other": 0
+  },
+  "jsonrpc_request_records": 63,
+  "jsonrpc_message_count": 63,
+  "jsonrpc_records_without_method_field": 0,
+  "methods": {
+    "initialize": 63,
+    "tools/list": 0,
+    "tools/call": 0,
+    "other": 0
+  },
+  "source_ips_all_records": 286,
+  "initialize_source_ips": 61,
+  "initialize_user_agent_distinct_values": 1,
+  "initialize_infrawatch_user_agent_records": 63,
+  "initialize_source_ips_on_multiple_utc_days": 0,
+  "rpc_body_truncated_records": 0,
+  "body_classification": {
+    "missing": 43,
+    "empty": 262,
+    "invalid_json": 1,
+    "unsupported_type": 0,
+    "valid_json_without_rpc_method": 0,
+    "jsonrpc_request_records": 63
+  },
+  "first_record_utc": "2026-11-01T12:56:11.084909Z",
+  "last_record_utc": "2026-11-28T17:00:49.127152Z",
+  "source": {
+    "dataset": "firstlightdog/bearbuilds-honeynet",
+    "revision": "bbde1f0cec93b9225a752474e2bf54b9e3300abd",
+    "path": "parquet/ai-traps/mcp.parquet",
+    "sha256": "dc408d2bcd4827a30d9481a70ba35944cd35e9a3d9e390e04664fc645692f98f",
+    "size_bytes": 21644,
+    "url": "https://huggingface.co/datasets/firstlightdog/bearbuilds-honeynet/resolve/bbde1f0cec93b9225a752474e2bf54b9e3300abd/parquet/ai-traps/mcp.parquet"
+  },
+  "notes": [
+    "A method field is not necessarily a valid HTTP method.",
+    "RPC message counts and record counts differ when a body contains a batch.",
+    "Zeros mean no matching recorded JSON-RPC methods in this pinned, scrubbed snapshot.",
+    "Calendar coverage does not establish uninterrupted sensor uptime.",
+    "The Infrawatch user-agent string is self-reported, not verified attribution."
+  ]
+}

@@ -25,7 +25,7 @@ From 22 Nov 2025 to 28 Nov 2026 (UTC), I recorded 9,793,688 deduplicated events 
 
 **1. My fake AI and developer tools got 68,145 requests in four weeks.** That's 0.70% of the whole year's events. I recorded the first requests to these traps on 31 Oct or 1 Nov 2026. The fake Ollama API alone got 24,333, about 839 a day. Most of it was looking around, not using it: `/api/tags` (list models) 10,146 times, `/api/ps` (running models) 6,004, and `/v1/chat/completions` 6,831. See [`ai-traps/ollama/`](ai-traps/ollama/).
 
-**2. Scanners knock on MCP but don't come in.** My fake MCP server got 369 requests. 63 were JSON-RPC, and all 63 were `initialize` handshakes. None asked to list or call a tool (`tools/list`, `tools/call`). Most of the rest were plain web probes for `/`, `/mcp`, `/sse`.
+**2. All 63 parsed MCP messages were initialization requests.** The MCP extract has 369 retained records. It contains 63 JSON-RPC `initialize` requests and no parsed `tools/list` or `tools/call` requests. One logged body is not valid JSON, so zero applies to the parsed messages. [Reproduce the count](examples/mcp-parquet/) or [read the walkthrough](docs/articles/mcp-parquet.md).
 
 **3. The rest is the old internet, at volume.** I logged 3,911,048 login events across the whole dataset. My fake FortiGate SSL-VPN got 1,461,583 events. The most common shell command was `uname -s -v -n -r -m`, 393,949 times. The most tried password among captured username/password pairs was `adminguest`. I checked six captured payload hashes on VirusTotal on 30 Nov 2026. One was flagged: a 3,584-byte Windows DLL hidden in a MySQL query, detected by [53 of 74 engines](https://www.virustotal.com/gui/file/1f86561ca8ff302df2a64e6d12ff530bb461f9a93cf9b7c074699e834f59ef44). Three came back 0 of 72, and VirusTotal didn't return results for the other two. Five more embedded files I found later (four Java classes and a Windows executable) haven't been checked yet. Hashes for all of them are in [`iocs/captured-files.csv`](iocs/captured-files.csv).
 
@@ -121,6 +121,7 @@ Everything here is small enough to read, grep and diff.
 | `stats/summary.json` | Headline totals and methodology, with per-service, per-month and per-day counts. |
 | `data/MANIFEST.csv` | Name, size, SHA-256 and event count of each of the 24 full-data files. |
 | `tools/` | Small Python tools, standard library only: blocklist validation, an event loader, and the leak checks used on this release. |
+| [`examples/mcp-parquet/`](examples/mcp-parquet/) | Reproducible Python/DuckDB analysis of the MCP extract, semantic tests, daily counts, a chart and an offline article preview. |
 | `assets/` | The charts above, as SVG, light and dark. `assets/src/` has the scripts that made them and the firewall files, plus `stats-extra.json` (per-trap daily and hour-of-week counts). |
 
 ## Full data
@@ -150,10 +151,22 @@ Once the files are downloaded:
 zcat data/events/*.jsonl.gz | wc -l                          # 9793688 events
 zcat data/events/*.jsonl.gz | jq -r .ip | sort -u | wc -l    # 58270 source IPs
 zcat ai-traps/ollama/requests.jsonl.gz | wc -l               # 24333 Ollama requests
-zcat ai-traps/mcp/requests.jsonl.gz | grep -c initialize     # 63 MCP initialize handshakes
-zcat ai-traps/mcp/requests.jsonl.gz | grep -c 'tools/'       # 0 tool listings or calls
 python3 assets/src/stats_extra.py . /tmp                     # rebuilds stats-extra.json (chart and table counts)
 ```
+
+### Reproduce the MCP findings from Parquet
+
+The [MCP walkthrough](docs/articles/mcp-parquet.md) explains the difference between an HTTP method and a JSON-RPC method. The example verifies a pinned 21,644-byte public file and counts the parsed fields, including records it cannot parse.
+
+From this repository's root, with Python 3.10 or later:
+
+```sh
+python3 -m venv .venv-mcp
+.venv-mcp/bin/python -m pip install -r examples/mcp-parquet/requirements.txt
+.venv-mcp/bin/python examples/mcp-parquet/build_preview.py
+```
+
+Open `examples/mcp-parquet/preview/index.html` for the article and chart. Counts and figures are written to `examples/mcp-parquet/results/`.
 
 ## How I made it, and what I removed
 
